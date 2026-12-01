@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>fires — varun nukala</title>
+    <meta name="description" content="fires — forest ignition and risk evaluation system. a deep learning model that predicts wildfire risk from satellite imagery. ieee igarss 2026 paper, poster, results, and data.">
+    <style>
+      :root {
+        --bg: #fbfbf8;
+        --text: #141412;
+        --muted: #71706a;
+        --line: #e6e4dd;
+        --accent: #3b5d45;
+        --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --mono: "SF Mono", "Menlo", "Consolas", monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+      body {
+        font-family: var(--sans);
+        line-height: 1.6;
+        text-transform: lowercase;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); transition: border-color 0.15s ease, color 0.15s ease; }
+      a:hover { color: var(--accent); border-color: var(--accent); }
+
+      header.top {
+        position: sticky; top: 0; z-index: 10;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .top-inner {
+        max-width: 1120px; margin: 0 auto; padding: 16px 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px;
+      }
+      .top-inner .name { font-family: var(--serif); font-size: 1rem; border-bottom: none; color: var(--muted); white-space: nowrap; }
+      .top-inner .name strong { color: var(--text); font-weight: 400; }
+      .top-nav {
+        display: flex; gap: 18px; font-size: 0.8rem; letter-spacing: 0.02em;
+        overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .top-nav::-webkit-scrollbar { display: none; }
+      .top-nav a { border-bottom: none; color: var(--muted); white-space: nowrap; padding: 4px 0; }
+      .top-nav a:hover { color: var(--accent); }
+
+      .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+      .hero { padding: 56px 0 44px; max-width: 760px; }
+      .hero .kicker { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 14px; }
+      .hero h1 { font-family: var(--serif); font-weight: 400; font-size: 2.4rem; margin: 0 0 16px; line-height: 1.15; }
+      .hero .lede { font-size: 1.08rem; color: var(--text); margin: 0 0 20px; }
+
+      .row { display: grid; grid-template-columns: 130px 1fr; gap: 32px; padding: 52px 0; border-top: 1px solid var(--line); }
+      .row .label {
+        position: sticky; top: 60px; align-self: start;
+        font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em;
+      }
+      .row h2 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; margin: 0 0 18px; }
+      .row p { margin: 0.5rem 0; color: var(--text); }
+      .muted { color: var(--muted); }
+
+      .citation {
+        font-family: var(--mono); font-size: 0.82rem; line-height: 1.7;
+        color: var(--text); background: #f3f2ec; border: 1px solid var(--line);
+        padding: 16px 18px; border-radius: 4px; text-transform: none;
+        margin: 0 0 16px; word-break: break-word;
+      }
+
+      .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0 4px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        border: 1px solid var(--accent); color: var(--accent);
+        border-bottom: 1px solid var(--accent);
+        padding: 10px 16px; border-radius: 3px; font-size: 0.85rem;
+      }
+      .btn:hover { background: var(--accent); color: var(--bg); }
+
+      .stats { display: flex; gap: 24px; margin: 16px 0; flex-wrap: wrap; }
+      .stat .num { font-family: var(--serif); font-size: 1.7rem; color: var(--accent); line-height: 1.1; }
+      .stat .lab { font-size: 0.74rem; color: var(--muted); margin-top: 2px; max-width: 16ch; }
+
+      .table-wrap { overflow-x: auto; margin: 18px 0 20px; }
+      table.results {
+        width: 100%; min-width: 420px; border-collapse: collapse;
+        font-size: 0.9rem; text-transform: none;
+      }
+      table.results th, table.results td {
+        text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line);
+      }
+      table.results th { color: var(--muted); font-size: 0.74rem; letter-spacing: 0.03em; text-transform: lowercase; font-weight: 400; }
+      table.results td.num { font-family: var(--serif); color: var(--accent); }
+
+      ul.plain { list-style: none; margin: 0; padding: 0; }
+      ul.plain li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.93rem; }
+      ul.plain li:last-child { border-bottom: none; }
+
+      .limitations { margin-top: 36px; }
+      .limitations .label { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 12px; text-transform: lowercase; }
+      .limitations ul.plain li { color: var(--muted); }
+      .limitations ul.plain li strong { color: var(--text); font-weight: 600; }
+
+      .poster-frame {
+        display: block; border: 1px solid var(--line); border-radius: 4px;
+        overflow: hidden; margin: 8px 0 4px; background: #fff;
+      }
+      .poster-frame img { display: block; width: 100%; height: auto; }
+      .poster-caption { font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; }
+
+      footer { padding: 48px 0 64px; border-top: 1px solid var(--line); }
+      footer .email { font-family: var(--serif); font-size: 1.25rem; }
+      footer .meta { color: var(--muted); font-size: 0.82rem; margin-top: 14px; }
+      footer .links { margin-top: 10px; font-size: 0.95rem; }
+      footer .links a { margin-right: 18px; }
+
+      @media (max-width: 760px) {
+        .row { grid-template-columns: 1fr; gap: 8px; padding: 36px 0; }
+        .row .label { position: static; }
+        .hero { padding: 40px 0 32px; }
+        .hero h1 { font-size: 1.75rem; }
+        .hero .lede { font-size: 1rem; }
+        .top-inner .name { font-size: 0.92rem; }
+        .btn { flex: 1 1 auto; justify-content: center; }
+        .stats { gap: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <a class="name" href="/">← <strong>varun nukala</strong></a>
+        <nav class="top-nav">
+          <a href="#paper">paper</a>
+          <a href="#poster">poster</a>
+          <a href="#code">code</a>
+          <a href="#results">results</a>
+          <a href="#contact">contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <section class="hero">
+        <div class="kicker">research — fires</div>
+        <h1>fires — forest ignition and risk evaluation system</h1>
+        <p class="lede">a deep learning model that predicts wildfire risk from satellite imagery, built and presented completely alone. presented and published at ieee igarss 2026 &amp; agu26.</p>
+      </section>
+
+      <section class="row" id="paper">
+        <div class="label">paper</div>
+        <div>
+          <h2>ieee igarss 2026</h2>
+          <p class="citation">V. Nukala, "Fires: Forest Ignition and Risk Evaluation System Using Deep Learning for Proactive Wildfire Prediction," IGARSS 2026 - 2026 IEEE International Geoscience and Remote Sensing Symposium, Washington DC, DC, USA, 2026, pp. 1819-1822, doi: 10.1109/IGARSS60577.2026.11730559.</p>
+          <div class="btn-row">
+            <a class="btn" href="https://doi.org/10.1109/IGARSS60577.2026.11730559" target="_blank" rel="noopener noreferrer">doi: 10.1109/igarss60577.2026.11730559</a>
+            <a class="btn" href="https://ieeexplore.ieee.org/document/11730559" target="_blank" rel="noopener noreferrer">view on ieee xplore</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="row" id="poster">
+        <div class="label">poster</div>
+        <div>
+          <h2>poster</h2>
+          <p>the full agu26 poster, below. tap it to open the pdf full-size, or download it directly.</p>
+          <a class="poster-frame" href="FIRES_poster.pdf" target="_blank" rel="noopener noreferrer">
+            <img src="poster-preview.jpg" alt="FIRES poster — Forest Ignition and Risk Evaluation System" loading="lazy">
+          </a>
+          <p class="poster-caption muted">tap the poster to view it full-size in your browser.</p>
+          <div class="btn-row">
+            <a class="btn" href="FIRES_poster.pdf" download>download poster (pdf)</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="row" id="code">
+        <div class="label">code &amp; data</div>
+        <div>
+          <h2>reproducing this work</h2>
+          <p><strong>data:</strong> canadian wildfire satellite imagery, published by the government of canada. <a href="https://open.canada.ca/data/en/dataset/9d8f219c-4df0-4481-926f-8a2a532ca003" target="_blank" rel="noopener noreferrer">open.canada.ca — wildfire dataset</a>.</p>
+          <p><strong>code:</strong> not available on a public repository. email <a href="mailto:varun.k.nukala@gmail.com">varun.k.nukala@gmail.com</a> for use.</p>
+        </div>
+      </section>
+
+      <section class="row" id="results">
+        <div class="label">results</div>
+        <div>
+          <h2>key results</h2>
+          <div class="stats">
+            <div class="stat"><div class="num">97.1%</div><div class="lab">test accuracy, inverse-error weighted ensemble</div></div>
+            <div class="stat"><div class="num">6,427</div><div class="lab">held-out test images</div></div>
+            <div class="stat">
+              <div class="num">&lt;$10<span style="font-size: 1rem;">/mo</span></div>
+              <div class="lab">target run cost, for low-resource communities</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="results">
+              <thead>
+                <tr><th>model</th><th>validation</th><th>test</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>optimized mlp (single model)</td><td class="num">96.5%</td><td class="num">96.7%</td></tr>
+                <tr><td>inverse-error weighted ensemble</td><td class="num">96.2%</td><td class="num">97.1%</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="plain">
+            <li>all three ensemble weighting schemes tested — equal, accuracy-based, and inverse-error — beat the single mlp on accuracy, precision, recall, and f1.</li>
+            <li>on the test set, the ensemble's roc and precision-recall curves beat any single model's.</li>
+            <li>data: about 43,000 canadian wildfire satellite images, split 70/15/15 — 29,995 training, 6,427 validation, 6,427 test. each image resized to 350×350 and flattened into 367,500 features.</li>
+          </ul>
+
+          <div class="limitations">
+            <div class="label">limitations</div>
+            <ul class="plain">
+              <li><strong>region:</strong> trained and tested only on canadian boreal forest imagery. not checked on other regions or vegetation types.</li>
+              <li><strong>no time component:</strong> classifies single images — it doesn't predict how a fire would spread.</li>
+              <li><strong>imaging conditions:</strong> not tested on real-time satellite feeds, cloud cover, smoke haze, or nighttime images.</li>
+              <li><strong>evaluation:</strong> one train/validation/test split. cross-validation would give a more reliable accuracy estimate.</li>
+              <li><strong>no direct baseline:</strong> the ~90% figure cited for existing systems comes from the literature — i didn't run those systems on this dataset myself.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer id="contact">
+        <div class="email"><a href="mailto:varun.k.nukala@gmail.com">varun.k.nukala@gmail.com</a></div>
+        <div class="links">
+          <a href="https://www.linkedin.com/in/varun-nukala-2b8344244/" target="_blank" rel="noopener noreferrer">linkedin</a>
+          <a href="/">← back to varunn.dev</a>
+        </div>
+        <p class="meta">varun nukala is a high school student in san antonio, texas. this is independent research — no mentor or co-authors.</p>
+      </footer>
+    </div>
+  </body>
+</html>
